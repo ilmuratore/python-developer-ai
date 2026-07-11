@@ -1,0 +1,98 @@
+# Roadmap operativa
+
+Questa roadmap traduce l'audit di `PROJECT_AUDIT.md` in una sequenza di lavoro eseguibile.
+
+## Principio di avanzamento
+
+Ogni fase deve essere chiusa con:
+
+- requisiti e contratto aggiornati;
+- test automatici passanti;
+- controlli Ruff e Black passanti;
+- README coerente con il comportamento reale;
+- commit dedicato e verificabile.
+
+## 1. Sicurezza e baseline Git - in corso
+
+- [x] Creare la repository remota `ilmuratore/python-developer-ai`.
+- [x] Configurare `origin` su `https://github.com/ilmuratore/python-developer-ai.git`.
+- [x] Escludere `.env`, database locali, cache e artefatti di runtime.
+- [x] Usare `main` come branch iniziale.
+- [ ] Installare GitHub CLI (`gh`).
+- [ ] Autenticare GitHub CLI con `gh auth login`.
+- [ ] Verificare lo scope del primo commit.
+- [ ] Creare il commit di baseline.
+- [ ] Pubblicare `main` sulla repository remota.
+- [ ] Verificare che `.env` e `memory.db` non siano presenti su GitHub.
+
+## 2. Chiusura formale M01
+
+- [ ] Implementare `LessonService`.
+- [ ] Implementare e registrare le route Lessons.
+- [ ] Aggiungere test Lessons.
+- [ ] Completare i test di Correction, Bug Memory e Code Memory.
+- [ ] Decidere update/delete per tutti i tipi di memoria.
+- [ ] Allineare struttura progetto, endpoint e stato M01 nel README.
+- [ ] Portare pytest, Ruff e Black a esito positivo.
+- [ ] Dichiarare M01 completata con criteri verificabili.
+
+## 3. Stabilizzazione M02
+
+- [ ] Unificare la ricerca testuale in un solo Memory Retriever.
+- [ ] Usare lo stesso retriever in `/memory/search`, `/ask` e `/chat`.
+- [ ] Escludere dal prompt le Code Memory non validate.
+- [ ] Rendere tipizzato e normativo il contratto `ChatResponse`.
+- [ ] Allineare metadata e health alla milestone reale.
+- [ ] Chiarire che M02 è single-turn oppure aggiungere persistenza conversazionale.
+- [ ] Chiarire il comportamento di `learn_concept` e `save_correction`.
+- [ ] Rendere esplicito il caricamento della configurazione ambiente.
+- [ ] Completare la gestione degli errori del LocalLLMClient.
+- [ ] Aggiungere test di integrazione tra `/chat` e memoria reale.
+- [ ] Eseguire e registrare uno smoke test con LM Studio.
+- [ ] Aggiornare README e archiviare `README_M02_PATCH.md` come documento storico.
+- [ ] Portare pytest, Ruff e Black a esito positivo.
+- [ ] Dichiarare M02 completata con criteri verificabili.
+
+## 4. Normalizzazione della specifica M03
+
+- [ ] Ripulire il DOCX M03 dai residui di markup.
+- [ ] Definire un contratto M03 compatibile con `ChatResponse` M02.
+- [ ] Definire lo score della ricerca testuale.
+- [ ] Definire normalizzazione, pesi, soglia e `top_k` globale.
+- [ ] Definire deduplica e comportamento quando manca uno dei due canali.
+- [ ] Definire il testo canonico da incorporare per ciascun tipo di memoria.
+- [ ] Definire metadati e versionamento degli embedding.
+- [ ] Scegliere e documentare la strategia di migrazione del database.
+- [ ] Trasformare i criteri M03 in test di accettazione tracciabili.
+- [ ] Approvare il documento M03 come specifica normativa.
+
+## 5. Implementazione M03
+
+- [ ] M03.1 - configurazione e dipendenze embedding.
+- [ ] M03.2 - `EmbeddingService`.
+- [ ] M03.3 - modello e migrazione `MemoryEmbedding`.
+- [ ] M03.4 - `SemanticMemoryService`.
+- [ ] M03.5 - reindicizzazione completa.
+- [ ] M03.6 - `VectorSearchService`.
+- [ ] M03.7 - endpoint semantic search e status.
+- [ ] M03.8 - `HybridMemoryRetriever`.
+- [ ] M03.9 - integrazione con `/chat` e PromptBuilder.
+- [ ] M03.10 - test, README e verifica di accettazione.
+
+## 6. Chiusura M03
+
+- [ ] Verificare tutti i criteri di completamento M03.
+- [ ] Verificare retrocompatibilità M01/M02.
+- [ ] Verificare qualità del retrieval con fixture ripetibili.
+- [ ] Verificare limiti del prompt e prestazioni locali.
+- [ ] Portare pytest, Ruff e Black a esito positivo.
+- [ ] Aggiornare README e stato progetto.
+- [ ] Creare tag/versione M03.
+
+## 7. Sviluppo successivo
+
+Solo dopo la chiusura M03:
+
+- definire la specifica M04;
+- distinguere le capacità generiche del LLM dai sottosistemi applicativi;
+- pianificare code generation, test generation e code review strutturati.
