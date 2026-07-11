@@ -28,7 +28,9 @@ def test_conversation_service_uses_memory(monkeypatch):
     service = ConversationService(llm_client=fake_llm)
 
     memory = {
-        "concepts": [{"name": "Funzione", "definition": "Blocco con def", "difficulty": "base"}],
+        "concepts": [
+            {"name": "Funzione", "definition": "Blocco con def", "difficulty": "base"}
+        ],
         "lessons": [],
         "corrections": [],
         "bug_memories": [],
@@ -49,7 +51,13 @@ def test_conversation_service_handles_llm_error(monkeypatch):
     monkeypatch.setattr(
         service,
         "_retrieve_memory",
-        lambda db, query: {"concepts": [], "lessons": [], "corrections": [], "bug_memories": [], "code_memories": []},
+        lambda db, query: {
+            "concepts": [],
+            "lessons": [],
+            "corrections": [],
+            "bug_memories": [],
+            "code_memories": [],
+        },
     )
 
     response = service.chat(message="Spiegami le funzioni", mode="tutor", db=None)

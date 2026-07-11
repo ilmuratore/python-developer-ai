@@ -16,10 +16,14 @@ class Concept(Base):
     definition: Mapped[str] = mapped_column(Text, nullable=False)
     difficulty: Mapped[str] = mapped_column(String(40), nullable=False, default="base")
 
-    related_concepts: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    related_concepts: Mapped[list[str]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
     examples: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     common_errors: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
-    teaching_notes: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    teaching_notes: Mapped[list[str]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,

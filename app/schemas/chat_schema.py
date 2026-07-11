@@ -1,4 +1,3 @@
-
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -28,8 +27,12 @@ IntentName = Literal[
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1, description="User message to send to the assistant.")
-    mode: ChatMode = Field(default="auto", description="Operational mode for the assistant.")
+    message: str = Field(
+        ..., min_length=1, description="User message to send to the assistant."
+    )
+    mode: ChatMode = Field(
+        default="auto", description="Operational mode for the assistant."
+    )
 
 
 class LLMInfo(BaseModel):

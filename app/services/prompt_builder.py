@@ -1,5 +1,3 @@
-
-
 from __future__ import annotations
 
 from typing import Any
@@ -52,11 +50,35 @@ Richiesta utente:
     def build_memory_context(self, memory: dict[str, list[Any]]) -> str:
         sections: list[str] = []
 
-        sections.append(self._format_items("CONCETTI TROVATI", memory.get("concepts", []), self._format_concept))
-        sections.append(self._format_items("LEZIONI TROVATE", memory.get("lessons", []), self._format_lesson))
-        sections.append(self._format_items("CORREZIONI TROVATE", memory.get("corrections", []), self._format_correction))
-        sections.append(self._format_items("BUG MEMORY TROVATI", memory.get("bug_memories", []), self._format_bug))
-        sections.append(self._format_items("CODE MEMORY TROVATI", memory.get("code_memories", []), self._format_code_memory))
+        sections.append(
+            self._format_items(
+                "CONCETTI TROVATI", memory.get("concepts", []), self._format_concept
+            )
+        )
+        sections.append(
+            self._format_items(
+                "LEZIONI TROVATE", memory.get("lessons", []), self._format_lesson
+            )
+        )
+        sections.append(
+            self._format_items(
+                "CORREZIONI TROVATE",
+                memory.get("corrections", []),
+                self._format_correction,
+            )
+        )
+        sections.append(
+            self._format_items(
+                "BUG MEMORY TROVATI", memory.get("bug_memories", []), self._format_bug
+            )
+        )
+        sections.append(
+            self._format_items(
+                "CODE MEMORY TROVATI",
+                memory.get("code_memories", []),
+                self._format_code_memory,
+            )
+        )
 
         content = "\n\n".join(section for section in sections if section.strip())
         return content or "Nessuna memoria rilevante trovata."

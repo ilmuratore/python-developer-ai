@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.schemas.ask_schema import AskResponse, MemoryUsed
 from app.services.memory_service import search_memory
 
-
 STOP_WORDS = {
     "cos",
     "cosa",
@@ -103,33 +102,22 @@ def _to_lists(memory_results: dict) -> dict:
 
 
 def _has_results(memory_results: dict) -> bool:
-    return any(
-        len(items) > 0
-        for items in memory_results.values()
-    )
+    return any(len(items) > 0 for items in memory_results.values())
 
 
 def _build_memory_used(memory_lists: dict) -> MemoryUsed:
     return MemoryUsed(
-        concepts=[
-            concept["name"]
-            for concept in memory_lists["concepts"]
-        ],
+        concepts=[concept["name"] for concept in memory_lists["concepts"]],
         corrections=[
             f'{correction["target"]}: {correction["rule_created"]}'
             for correction in memory_lists["corrections"]
         ],
-        lessons=[
-            lesson["title"]
-            for lesson in memory_lists["lessons"]
-        ],
+        lessons=[lesson["title"] for lesson in memory_lists["lessons"]],
         code_memories=[
-            code_memory["topic"]
-            for code_memory in memory_lists["code_memories"]
+            code_memory["topic"] for code_memory in memory_lists["code_memories"]
         ],
         bug_memories=[
-            bug_memory["error_type"]
-            for bug_memory in memory_lists["bug_memories"]
+            bug_memory["error_type"] for bug_memory in memory_lists["bug_memories"]
         ],
     )
 
@@ -188,9 +176,7 @@ def _compose_answer(question: str, memory_lists: dict) -> str:
         answer_parts.append("Lezioni collegate:")
 
         for lesson in lessons:
-            answer_parts.append(
-                f"- {lesson['title']}: {lesson['content']}"
-            )
+            answer_parts.append(f"- {lesson['title']}: {lesson['content']}")
 
     if bug_memories:
         answer_parts.append("")
@@ -211,9 +197,7 @@ def _compose_answer(question: str, memory_lists: dict) -> str:
             answer_parts.append(
                 f"- Topic {code_memory['topic']}: {code_memory['explanation']}"
             )
-            answer_parts.append(
-                f"  Codice:\n{code_memory['code']}"
-            )
+            answer_parts.append(f"  Codice:\n{code_memory['code']}")
 
             if code_memory["tests"]:
                 answer_parts.append(

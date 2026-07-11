@@ -5,6 +5,8 @@
 **Ambito:** paper fondativo, documenti M01-M03, README, codice applicativo, configurazione e test  
 **Stato dell'audit:** completato; nessun file applicativo modificato
 
+**Aggiornamento 11 luglio 2026:** la baseline Git sicura è stata pubblicata su `origin/main` e il finding M01-01 è stato risolto sul branch `codex/close-m01`. Lessons dispone ora di service, route e test; la suite aggiornata conta 22 test passanti e i controlli Ruff/Black passano.
+
 ## 1. Obiettivo
 
 Questo documento consolida:
@@ -26,13 +28,13 @@ L'audit distingue sempre tra:
 
 | Area | Valutazione | Sintesi |
 |---|---|---|
-| M01 | Parzialmente completata | Il nucleo di memoria funziona, ma il modulo Lessons non ha route, service o test. |
+| M01 | Completata | Il nucleo di memoria e il modulo Lessons rispettano il contratto M01 e sono coperti da test. |
 | M02 | Implementata con riserve | Esistono client LLM, prompt, intenti, orchestrazione e `/chat`, ma l'integrazione reale con LM Studio non è verificata e il Conversation Manager è single-turn. |
 | M03 | Non iniziata | 0/10 fasi della roadmap interna completate; nessun componente semantico presente. |
 | Documentazione | Non ancora normativa | Contratti API, packaging e stati milestone differiscono tra i file. |
 | Test | Verdi ma incompleti | 18 test passano; coprono M01 e una M02 prevalentemente mockata. |
 | Qualità | Da sistemare | Ruff e Black non passano. |
-| Repository | Priorità alta | Nessun commit; `.env` e `memory.db` non sono ignorati da Git. |
+| Repository | Baseline sicura | `main` è pubblicato; `.env`, `memory.db` e cache sono esclusi da Git. |
 
 ### Verdetto
 
@@ -107,7 +109,7 @@ Esito: connessione rifiutata; il server LM Studio non era attivo durante l'audit
 
 ### 4.4 Stato Git
 
-Il repository non contiene ancora commit e tutti i file del progetto risultano non tracciati. La `.gitignore` ignora la virtual environment, ma non ignora `.env`, `memory.db` o `.pytest_cache/`.
+Al momento dell'audit il repository non conteneva commit e i file locali sensibili non erano esclusi. Il gap è stato risolto: `main` è pubblicato su GitHub e `.gitignore` esclude `.env`, database locali, virtual environment e cache.
 
 ## 5. Stato reale della M01
 
@@ -128,9 +130,9 @@ Il repository non contiene ancora commit e tutti i file del progetto risultano n
 
 ### 5.2 Gap M01
 
-#### M01-01 - Modulo Lessons incompleto - priorità P0
+#### M01-01 - Modulo Lessons incompleto - risolto l'11 luglio 2026
 
-Il paper M01 richiede:
+Al momento dell'audit il paper M01 richiedeva:
 
 - `POST /lessons`;
 - `GET /lessons`;
@@ -141,24 +143,24 @@ Nel codice esistono modello, schema e tabella:
 - `app/models/lesson.py:9-34`;
 - `app/schemas/lesson_schema.py:6-29`.
 
-Non esistono però:
+Non esistevano però:
 
 - `app/routes/lessons.py`;
 - `app/services/lesson_service.py`;
 - registrazione del router in `app/main.py`;
 - test Lessons.
 
-Le lezioni possono essere cercate da `/memory`, `/ask` e `/chat`, ma non possono essere create tramite l'API documentata. La dichiarazione "M01 completata" è quindi vera per il memory core principale, ma non per l'intero contratto M01.
+Il gap è stato chiuso aggiungendo `app/services/lesson_service.py`, `app/routes/lessons.py`, la registrazione del router e `tests/test_lessons.py`. Le lezioni possono ora essere create, elencate e lette tramite l'API documentata.
 
-#### M01-02 - Lifecycle delle memorie non uniforme - priorità P1
+#### M01-02 - Lifecycle delle memorie non uniforme - decisione documentata
 
 Solo Concept dispone di update e delete. Correction, Bug Memory e Code Memory sono append/read-only; Lesson ha uno schema update ma nessuna API. Il paper fondativo richiede che l'utente possa vedere, modificare e cancellare memoria errata.
 
-Questo gap diventa rilevante in M03, perché la specifica richiede di rigenerare gli embedding dopo ogni aggiornamento o eliminazione.
+La M01 mantiene intenzionalmente il contratto originale: CRUD completo per Concept e create/list/read per gli altri tipi. Il lifecycle generalizzato resta un prerequisito M03, perché ogni aggiornamento o eliminazione dovrà sincronizzare gli embedding.
 
-#### M01-03 - Test CRUD sbilanciati - priorità P1
+#### M01-03 - Test CRUD sbilanciati - risolto l'11 luglio 2026
 
-Solo Concepts ha un test CRUD completo. Corrections, Bug Memory e Code Memory vengono create indirettamente nel seed dei test memoria, ma i POST non verificano immediatamente lo status code e non sono coperti list/read/update/delete. Lessons non è coperto.
+Sono stati aggiunti test create/list/read/not-found per Lessons, Corrections, Bug Memory e Code Memory. Concepts mantiene il test CRUD completo previsto dal suo contratto M01.
 
 ## 6. Stato reale della M02
 
@@ -300,7 +302,7 @@ Durante questo audit LM Studio non era raggiungibile. Il codice dell'integrazion
 |---|---|---|---|
 | DOC-01 | P0 | Contratto `/chat` non univoco | Il codice segue l'esempio principale del README; il paper M02 mostra forme diverse e M03 propone una forma incompatibile. |
 | DOC-02 | P0 | `requirements.txt` contro `pyproject.toml` | Il repository usa realmente `pyproject.toml` e `uv.lock`; `requirements.txt` non esiste. La patch M02 e i paper sono obsoleti su questo punto. |
-| DOC-03 | P0 | Lessons dichiarato ma non implementato | README e paper elencano route Lessons inesistenti. |
+| DOC-03 | Risolto | Lessons dichiarato ma non implementato | Service, route, registrazione e test Lessons aggiunti l'11 luglio 2026. |
 | DOC-04 | P1 | M02 "completata funzionalmente" | Il core è implementato, ma non esiste prova versionata del collaudo LM Studio; oggi il server non risponde. |
 | DOC-05 | P1 | Health e metadata M01 | README dichiara M02 completata; codice e test dichiarano M01. |
 | DOC-06 | P1 | Conversation Manager | Il fondativo descrive stato conversazionale; il codice è single-turn. |
@@ -315,7 +317,7 @@ Durante questo audit LM Studio non era raggiungibile. Il codice dell'integrazion
 
 ## 9. Rischi di repository e sicurezza
 
-### REP-01 - File sensibili/non destinati al versionamento - priorità P0
+### REP-01 - File sensibili/non destinati al versionamento - risolto
 
 La `.gitignore` non esclude:
 
@@ -324,11 +326,11 @@ La `.gitignore` non esclude:
 - `.pytest_cache/`;
 - database SQLite temporanei o backup.
 
-Il README suggerisce `git add .`: allo stato attuale questo includerebbe potenzialmente configurazione locale e memoria persistente dell'utente. Il contenuto di `.env` non è stato ispezionato, ma il solo rischio di inclusione richiede correzione prima del primo commit.
+Il rischio è stato risolto prima del primo commit aggiungendo le esclusioni necessarie. È stato inoltre verificato che `.env` e `memory.db` non siano presenti su `origin/main`.
 
-### REP-02 - Nessuna baseline Git - priorità P0
+### REP-02 - Nessuna baseline Git - risolto
 
-Il repository è sulla branch `master`, non ha commit e tutti i file risultano non tracciati. Prima di correggere più aree è consigliabile creare una baseline intenzionale, dopo aver sistemato `.gitignore` e verificato cosa deve entrare nel repository.
+La baseline intenzionale è stata creata e pubblicata su `origin/main`. Le modifiche successive vengono sviluppate su branch dedicati.
 
 ### REP-03 - Database non migrato - priorità P1
 
@@ -426,16 +428,16 @@ Riprendere dalla fase **M03.1 - configurazione embedding**, quindi procedere nel
 
 M03 dovrebbe iniziare solo quando sono vere tutte queste condizioni:
 
-- [ ] `.env` e `memory.db` sono esclusi da Git;
-- [ ] esiste una baseline Git;
-- [ ] Lessons è accessibile e testato;
+- [x] `.env` e `memory.db` sono esclusi da Git;
+- [x] esiste una baseline Git;
+- [x] Lessons è accessibile e testato;
 - [ ] esiste un solo retriever testuale;
 - [ ] Code Memory non validate non entrano nel prompt;
 - [ ] il contratto `/chat` è normativo e tipizzato;
 - [ ] health e metadata riflettono lo stato reale;
-- [ ] `pytest` passa;
-- [ ] Ruff passa;
-- [ ] Black passa;
+- [x] `pytest` passa;
+- [x] Ruff passa;
+- [x] Black passa;
 - [ ] è disponibile un test smoke LM Studio ripetibile oppure M02 è dichiarata esplicitamente "code-complete, integration pending";
 - [ ] la specifica M03 è ripulita e approvata.
 
@@ -443,12 +445,10 @@ M03 dovrebbe iniziare solo quando sono vere tutte queste condizioni:
 
 Il progetto dispone di una base concreta e funzionante: memoria persistente, ricerca testuale, endpoint `/ask`, integrazione LLM locale e `/chat`. Non è però ancora corretto considerare iniziata la M03.
 
-Il punto di ripartenza consigliato non è scrivere subito `EmbeddingService`, ma:
+I primi due passaggi sono stati completati. Il punto di ripartenza corrente non è ancora scrivere `EmbeddingService`, ma:
 
-1. mettere in sicurezza il repository;
-2. chiudere Lessons/M01;
-3. stabilizzare contratto e retrieval M02;
-4. rendere normativa la specifica M03;
-5. iniziare M03.1.
+1. stabilizzare contratto e retrieval M02;
+2. rendere normativa la specifica M03;
+3. iniziare M03.1.
 
 Seguendo questo ordine, la M03 potrà essere implementata senza propagare le incongruenze attuali nella parte semantica del sistema.

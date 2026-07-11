@@ -6,7 +6,13 @@ def test_prompt_builder_contains_user_message():
         user_message="Spiegami le funzioni",
         mode="tutor",
         intent="ask_question",
-        memory={"concepts": [], "lessons": [], "corrections": [], "bug_memories": [], "code_memories": []},
+        memory={
+            "concepts": [],
+            "lessons": [],
+            "corrections": [],
+            "bug_memories": [],
+            "code_memories": [],
+        },
     )
 
     assert "Spiegami le funzioni" in prompt

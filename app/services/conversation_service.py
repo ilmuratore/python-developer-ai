@@ -29,7 +29,11 @@ class ConversationService:
         self.prompt_builder = prompt_builder or PromptBuilder()
         self.llm_client = llm_client or LocalLLMClient()
         self.response_composer = response_composer or ResponseComposer()
-        self.config = self.llm_client.config if hasattr(self.llm_client, "config") else get_local_llm_config()
+        self.config = (
+            self.llm_client.config
+            if hasattr(self.llm_client, "config")
+            else get_local_llm_config()
+        )
 
     def chat(self, *, message: str, mode: ChatMode, db: Session) -> ChatResponse:
         intent = self.intent_analyzer.analyze(message)
@@ -80,7 +84,7 @@ class ConversationService:
         return mapping.get(intent, "tutor")
 
     def _retrieve_memory(self, *, db: Session, query: str) -> dict[str, list[Any]]:
- 
+
         return {
             "concepts": self._search_concepts(db, query),
             "lessons": self._search_lessons(db, query),
@@ -134,7 +138,9 @@ class ConversationService:
 
         filters = []
         for token in self._tokens(query):
-            filters.extend([Lesson.title.ilike(f"%{token}%"), Lesson.content.ilike(f"%{token}%")])
+            filters.extend(
+                [Lesson.title.ilike(f"%{token}%"), Lesson.content.ilike(f"%{token}%")]
+            )
 
         if not filters:
             return []

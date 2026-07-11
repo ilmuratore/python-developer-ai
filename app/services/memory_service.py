@@ -168,13 +168,11 @@ def search_memory(db: Session, query: str) -> dict:
         "results": {
             "concepts": [_serialize_concept(concept) for concept in matched_concepts],
             "corrections": [
-                _serialize_correction(correction)
-                for correction in matched_corrections
+                _serialize_correction(correction) for correction in matched_corrections
             ],
             "lessons": [_serialize_lesson(lesson) for lesson in matched_lessons],
             "bug_memories": [
-                _serialize_bug_memory(bug_memory)
-                for bug_memory in matched_bug_memories
+                _serialize_bug_memory(bug_memory) for bug_memory in matched_bug_memories
             ],
             "code_memories": [
                 _serialize_code_memory(code_memory)
