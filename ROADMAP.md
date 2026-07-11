@@ -12,18 +12,18 @@ Ogni fase deve essere chiusa con:
 - README coerente con il comportamento reale;
 - commit dedicato e verificabile.
 
-## 1. Sicurezza e baseline Git - in corso
+## 1. Sicurezza e baseline Git - completata
 
 - [x] Creare la repository remota `ilmuratore/python-developer-ai`.
 - [x] Configurare `origin` su `https://github.com/ilmuratore/python-developer-ai.git`.
 - [x] Escludere `.env`, database locali, cache e artefatti di runtime.
 - [x] Usare `main` come branch iniziale.
-- [ ] Installare GitHub CLI (`gh`).
-- [ ] Autenticare GitHub CLI con `gh auth login`.
-- [ ] Verificare lo scope del primo commit.
-- [ ] Creare il commit di baseline.
-- [ ] Pubblicare `main` sulla repository remota.
-- [ ] Verificare che `.env` e `memory.db` non siano presenti su GitHub.
+- [x] Installare GitHub CLI (`gh`).
+- [x] Autenticare GitHub CLI con `gh auth login`.
+- [x] Verificare lo scope del primo commit.
+- [x] Creare il commit di baseline.
+- [x] Pubblicare `main` sulla repository remota.
+- [x] Verificare che `.env` e `memory.db` non siano presenti su GitHub.
 
 ## 2. Chiusura formale M01
 
