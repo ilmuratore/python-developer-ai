@@ -56,7 +56,6 @@ python-developer-ai/
 │   ├── database.py
 │   │
 │   ├── core/
-│   │   ├── config.py
 │   │   └── llm_config.py
 │   │
 │   ├── models/
@@ -87,7 +86,10 @@ python-developer-ai/
 │   │
 │   └── services/
 │       ├── concept_service.py
+│       ├── lesson_service.py
 │       ├── correction_service.py
+│       ├── code_memory_service.py
+│       ├── bug_memory_service.py
 │       ├── memory_service.py
 │       ├── ask_service.py
 │       ├── local_llm_client.py
@@ -98,7 +100,10 @@ python-developer-ai/
 │
 ├── tests/
 ├── pyproject.toml
+├── uv.lock
 ├── .env.example
+├── PROJECT_AUDIT.md
+├── ROADMAP.md
 └── README.md
 ```
 
@@ -149,6 +154,31 @@ Esempio concetto:
   "examples": ["def saluta():\n    print('Ciao')"],
   "common_errors": ["Confondere print e return"],
   "teaching_notes": ["Prima spiegare def, nome funzione e indentazione."]
+}
+```
+
+---
+
+### Lessons
+
+Gestione delle lezioni e delle spiegazioni collegate opzionalmente a un concetto.
+
+Endpoint principali:
+
+```http
+POST /lessons
+GET /lessons
+GET /lessons/{id}
+```
+
+Esempio lezione:
+
+```json
+{
+  "title": "Introduzione alle funzioni",
+  "concept_id": 1,
+  "content": "Una funzione è un blocco di codice riutilizzabile definito con def.",
+  "level": "base"
 }
 ```
 
@@ -225,6 +255,14 @@ Esempio:
 
 Ricerca testuale nella memoria salvata.
 
+Overview delle quantità salvate:
+
+```http
+GET /memory
+```
+
+Ricerca per testo:
+
 ```http
 GET /memory/search?q=funzione
 ```
@@ -256,6 +294,21 @@ Esempio request:
 ```
 
 L'endpoint `/ask` recupera memoria rilevante e costruisce una risposta base.
+
+---
+
+## Stato di completamento M01
+
+La M01 è completata rispetto al contratto della milestone:
+
+- Concepts espone CRUD completo;
+- Lessons, Corrections, Bug Memory e Code Memory espongono create/list/read;
+- `/memory` mostra l'overview;
+- `/memory/search` esegue ricerca testuale;
+- `/ask` compone una risposta usando soltanto la memoria persistente;
+- i flussi M01 sono coperti da test automatici.
+
+Decisione sul lifecycle: update/delete generalizzati per tutti i tipi di memoria non fanno parte del contratto M01. Saranno definiti prima della M03, quando servirà sincronizzare ogni modifica con gli embedding.
 
 ---
 
@@ -683,13 +736,17 @@ uv run pytest -v
 Risultato attuale validato:
 
 ```text
-18 passed, 26 warnings in 0.20s
+22 passed, 33 warnings
 ```
 
 I test coprono:
 
 - health check;
 - CRUD concepts;
+- create/list/read lessons;
+- create/list/read corrections;
+- create/list/read bug memory;
+- create/list/read code memory;
 - memory overview;
 - memory search;
 - ask service;

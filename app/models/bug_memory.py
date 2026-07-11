@@ -16,7 +16,9 @@ class BugMemory(Base):
     cause: Mapped[str] = mapped_column(Text, nullable=False)
     solution: Mapped[str] = mapped_column(Text, nullable=False)
 
-    related_concepts: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    related_concepts: Mapped[list[str]] = mapped_column(
+        JSON, nullable=False, default=list
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,

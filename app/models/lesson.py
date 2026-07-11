@@ -32,4 +32,3 @@ class Lesson(Base):
         onupdate=datetime.utcnow,
         nullable=False,
     )
-    

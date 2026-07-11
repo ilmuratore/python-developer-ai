@@ -25,16 +25,16 @@ Ogni fase deve essere chiusa con:
 - [x] Pubblicare `main` sulla repository remota.
 - [x] Verificare che `.env` e `memory.db` non siano presenti su GitHub.
 
-## 2. Chiusura formale M01
+## 2. Chiusura formale M01 - completata
 
-- [ ] Implementare `LessonService`.
-- [ ] Implementare e registrare le route Lessons.
-- [ ] Aggiungere test Lessons.
-- [ ] Completare i test di Correction, Bug Memory e Code Memory.
-- [ ] Decidere update/delete per tutti i tipi di memoria.
-- [ ] Allineare struttura progetto, endpoint e stato M01 nel README.
-- [ ] Portare pytest, Ruff e Black a esito positivo.
-- [ ] Dichiarare M01 completata con criteri verificabili.
+- [x] Implementare `LessonService`.
+- [x] Implementare e registrare le route Lessons.
+- [x] Aggiungere test Lessons.
+- [x] Completare i test di Correction, Bug Memory e Code Memory.
+- [x] Decidere update/delete per tutti i tipi di memoria.
+- [x] Allineare struttura progetto, endpoint e stato M01 nel README.
+- [x] Portare pytest, Ruff e Black a esito positivo.
+- [x] Dichiarare M01 completata con criteri verificabili.
 
 ## 3. Stabilizzazione M02
 

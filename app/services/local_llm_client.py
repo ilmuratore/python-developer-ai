@@ -20,7 +20,7 @@ class LocalLLMClient:
         self.config = config or get_local_llm_config()
 
     def generate(self, prompt: str) -> str:
-       
+
         payload = {
             "model": self.config.model,
             "messages": [
@@ -64,7 +64,10 @@ class LocalLLMClient:
         data = response.json()
         answer = self._extract_answer(data)
         if not answer:
-            raise LocalLLMError("local_llm_empty_response", "Il modello locale ha restituito una risposta vuota.")
+            raise LocalLLMError(
+                "local_llm_empty_response",
+                "Il modello locale ha restituito una risposta vuota.",
+            )
 
         return answer
 

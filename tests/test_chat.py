@@ -1,4 +1,3 @@
-from app.core.llm_config import LocalLLMConfig
 from app.database import get_db
 from app.main import app
 from app.schemas.chat_schema import ChatResponse, LLMInfo
@@ -13,7 +12,13 @@ def test_chat_endpoint_returns_answer(monkeypatch):
             answer="Risposta mockata da /chat",
             mode=mode,
             intent="ask_question",
-            memory_used={"concepts": [], "lessons": [], "corrections": [], "bug_memories": [], "code_memories": []},
+            memory_used={
+                "concepts": [],
+                "lessons": [],
+                "corrections": [],
+                "bug_memories": [],
+                "code_memories": [],
+            },
             llm=LLMInfo(provider="local", engine="lm_studio", model="fake-model"),
         )
 
@@ -21,7 +26,9 @@ def test_chat_endpoint_returns_answer(monkeypatch):
     app.dependency_overrides[get_db] = lambda: None
 
     client = TestClient(app)
-    response = client.post("/chat", json={"message": "Spiegami le funzioni", "mode": "tutor"})
+    response = client.post(
+        "/chat", json={"message": "Spiegami le funzioni", "mode": "tutor"}
+    )
 
     app.dependency_overrides.clear()
 

@@ -3,7 +3,13 @@
 from typing import Any
 
 from app.core.llm_config import LocalLLMConfig
-from app.schemas.chat_schema import ChatError, ChatMode, ChatResponse, IntentName, LLMInfo
+from app.schemas.chat_schema import (
+    ChatError,
+    ChatMode,
+    ChatResponse,
+    IntentName,
+    LLMInfo,
+)
 from app.services.local_llm_client import LocalLLMError
 
 
