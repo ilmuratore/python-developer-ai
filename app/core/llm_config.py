@@ -1,5 +1,10 @@
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 @dataclass(frozen=True)
@@ -13,6 +18,8 @@ class LocalLLMConfig:
 
 
 def get_local_llm_config() -> LocalLLMConfig:
+    load_dotenv(dotenv_path=PROJECT_ENV_FILE, override=False)
+
     return LocalLLMConfig(
         provider=os.getenv("LOCAL_LLM_PROVIDER", "lm_studio"),
         base_url=os.getenv("LOCAL_LLM_BASE_URL", "http://localhost:1234/v1").rstrip(

@@ -1,5 +1,9 @@
 # Patch M02 — Local AI Layer e Conversation Manager
 
+> Documento storico archiviato il 12 luglio 2026. Le istruzioni seguenti
+> descrivono la patch originaria e non sono più normative. Per installazione,
+> configurazione e uso corrente fare riferimento al `README.md` nella root.
+
 Questa patch aggiunge al backend M01:
 
 - configurazione LLM locale;

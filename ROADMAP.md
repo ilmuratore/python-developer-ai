@@ -38,20 +38,22 @@ Ogni fase deve essere chiusa con:
 
 ## 3. Stabilizzazione M02
 
-- [ ] Unificare la ricerca testuale in un solo Memory Retriever.
-- [ ] Usare lo stesso retriever in `/memory/search`, `/ask` e `/chat`.
-- [ ] Escludere dal prompt le Code Memory non validate.
-- [ ] Rendere tipizzato e normativo il contratto `ChatResponse`.
-- [ ] Allineare metadata e health alla milestone reale.
-- [ ] Chiarire che M02 è single-turn oppure aggiungere persistenza conversazionale.
-- [ ] Chiarire il comportamento di `learn_concept` e `save_correction`.
-- [ ] Rendere esplicito il caricamento della configurazione ambiente.
-- [ ] Completare la gestione degli errori del LocalLLMClient.
-- [ ] Aggiungere test di integrazione tra `/chat` e memoria reale.
-- [ ] Eseguire e registrare uno smoke test con LM Studio.
-- [ ] Aggiornare README e archiviare `README_M02_PATCH.md` come documento storico.
-- [ ] Portare pytest, Ruff e Black a esito positivo.
-- [ ] Dichiarare M02 completata con criteri verificabili.
+- [x] Unificare la ricerca testuale in un solo Memory Retriever.
+- [x] Usare lo stesso retriever in `/memory/search`, `/ask` e `/chat`.
+- [x] Escludere dal prompt le Code Memory non validate.
+- [x] Rendere tipizzato e normativo il contratto `ChatResponse`.
+- [x] Allineare metadata e health alla milestone reale.
+- [x] Dichiarare M02 single-turn e rinviare la persistenza conversazionale.
+- [x] Dichiarare `learn_concept` e `save_correction` classificativi e non persistenti in M02.
+- [x] Rendere operative e distinte le modalità del PromptBuilder.
+- [x] Rimuovere promesse non supportate su preferenze e decisioni persistenti.
+- [x] Caricare automaticamente `.env` preservando la precedenza del processo e dei profili.
+- [x] Completare la gestione degli errori del LocalLLMClient.
+- [x] Aggiungere test di integrazione tra `/chat` e memoria reale.
+- [x] Eseguire e registrare uno smoke test con LM Studio.
+- [x] Aggiornare README e archiviare `README_M02_PATCH.md` come documento storico.
+- [x] Portare pytest, Ruff e Black a esito positivo.
+- [x] Dichiarare M02 completata con criteri verificabili.
 
 ## 4. Normalizzazione della specifica M03
 
@@ -95,4 +97,5 @@ Solo dopo la chiusura M03:
 
 - definire la specifica M04;
 - distinguere le capacità generiche del LLM dai sottosistemi applicativi;
+- pianificare il salvataggio conversazionale con estrazione, conferma, validazione e deduplica;
 - pianificare code generation, test generation e code review strutturati.

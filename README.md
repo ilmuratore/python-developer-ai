@@ -13,7 +13,7 @@ Il sistema non è pensato come un semplice chatbot, ma come la base di un futuro
 | Milestone | Nome | Stato |
 |---|---|---|
 | M01 | Memory Core MVP | Completata |
-| M02 | Local AI Layer e Conversation Manager | Completata funzionalmente |
+| M02 | Local AI Layer e Conversation Manager | Stabilizzata e verificata |
 | M03 | Memoria Semantica e Retrieval Avanzato | Prossima milestone |
 
 ---
@@ -102,6 +102,9 @@ python-developer-ai/
 ├── pyproject.toml
 ├── uv.lock
 ├── .env.example
+├── docs/
+│   └── archive/
+│       └── README_M02_PATCH.md
 ├── PROJECT_AUDIT.md
 ├── ROADMAP.md
 └── README.md
@@ -410,8 +413,19 @@ Intenti iniziali:
 - `debug_code`
 - `generate_tests`
 - `review_code`
+- `design_architecture`
 - `save_correction`
 - `unknown`
+
+In M02 gli intenti `learn_concept` e `save_correction` sono esclusivamente
+classificazioni della richiesta: non provocano scritture automatiche nel
+database. La risposta include un warning e indica rispettivamente gli endpoint
+strutturati `POST /concepts` e `POST /corrections`. Il modello riceve inoltre
+l'istruzione di non affermare che il contenuto è stato salvato.
+
+Il salvataggio da conversazione sarà introdotto in una milestone futura con un
+flusso esplicito di estrazione dei campi, validazione, conferma dell'utente e
+gestione dei duplicati.
 
 ---
 
@@ -428,6 +442,20 @@ Responsabilità:
 5. chiamare il modello locale;
 6. comporre la risposta finale;
 7. restituire anche la memoria usata.
+
+#### Perimetro conversazionale M02
+
+Il ConversationService M02 è un orchestratore **single-turn**. Ogni chiamata a
+`POST /chat` è indipendente e usa esclusivamente:
+
+- il messaggio presente nella richiesta corrente;
+- la modalità richiesta o determinata automaticamente;
+- la memoria persistente recuperata dai moduli M01.
+
+M02 non accetta e non conserva `conversation_id`, cronologia dei messaggi,
+obiettivi, domande aperte o decisioni della conversazione. Chiamate successive
+non condividono stato conversazionale implicito. La persistenza delle
+conversazioni è rinviata a una milestone dedicata e non è un prerequisito M03.
 
 ---
 
@@ -480,6 +508,9 @@ Campi:
 | `message` | string | sì | messaggio dell'utente |
 | `mode` | string | no | modalità operativa |
 
+Campi come `conversation_id` e `history` non appartengono al contratto M02 e
+producono una risposta HTTP `422`.
+
 Modalità disponibili:
 
 - `student`
@@ -490,6 +521,27 @@ Modalità disponibili:
 - `reviewer`
 - `architect`
 - `auto`
+
+Le modalità non sono semplici etichette: il PromptBuilder applica una strategia
+specifica.
+
+| Modalità | Strategia principale |
+|---|---|
+| `student` | Verifica ciò che l'utente vuole insegnare e segnala dati mancanti. |
+| `tutor` | Spiegazione progressiva, esempi brevi e verifica della comprensione. |
+| `developer` | Implementazione modulare, assunzioni, input errati e test. |
+| `tester` | Casi nominali, edge case, failure path e fixture ripetibili. |
+| `debugger` | Ipotesi verificabili, causa radice, fix minimo e regressione. |
+| `reviewer` | Rilievi ordinati per impatto su correttezza, sicurezza e qualità. |
+| `architect` | Componenti, confini, flussi dati, alternative e trade-off. |
+| `auto` | Seleziona la modalità in base all'intento rilevato. |
+
+L'intento `design_architecture` seleziona automaticamente `architect`.
+
+M02 non possiede modelli persistenti per preferenze utente o decisioni di
+progetto. Il prompt vieta quindi di inventarle: vengono usate soltanto
+informazioni presenti nella memoria recuperata. Tipi di memoria dedicati
+potranno essere definiti in una milestone futura.
 
 ---
 
@@ -509,7 +561,11 @@ Esempio:
         "name": "Funzione",
         "domain": "Python",
         "definition": "Una funzione è un blocco di codice riutilizzabile definito con def.",
-        "difficulty": "base"
+        "difficulty": "base",
+        "related_concepts": ["parametro", "return"],
+        "examples": ["def saluta():\n    print('Ciao')"],
+        "common_errors": ["Confondere print e return"],
+        "teaching_notes": ["Spiegare subito la differenza tra print e return"]
       }
     ],
     "lessons": [],
@@ -518,6 +574,7 @@ Esempio:
         "id": 1,
         "type": "didactic",
         "target": "Funzione",
+        "original_response": "Una funzione serve a stampare.",
         "correction": "Una funzione non serve necessariamente a stampare. Può stampare, restituire un valore, fare entrambe le cose o nessuna delle due.",
         "rule_created": "Quando spieghi le funzioni a principianti, distinguere sempre print da return."
       }
@@ -530,6 +587,7 @@ Esempio:
         "topic": "funzioni",
         "code": "def somma(a: int, b: int) -> int:\n    return a + b",
         "explanation": "Funzione che riceve due numeri interi e restituisce la loro somma.",
+        "tests": ["assert somma(2, 3) == 5"],
         "validated": true
       }
     ]
@@ -543,6 +601,17 @@ Esempio:
   "error": null
 }
 ```
+
+---
+
+Il contratto è tipizzato per ogni categoria di memoria. Una risposta valida contiene
+esattamente uno dei due esiti:
+
+- `answer` valorizzato ed `error: null` in caso di successo;
+- `answer: null` ed `error` valorizzato in caso di errore controllato.
+
+`llm` è sempre presente e identifica il modello configurato. Le Code Memory usate
+da `/chat` hanno sempre `validated: true`.
 
 ---
 
@@ -607,6 +676,34 @@ LOCAL_LLM_TEMPERATURE=0.2
 LOCAL_LLM_MAX_TOKENS=1200
 LOCAL_LLM_TIMEOUT_SECONDS=60
 ```
+
+Il backend carica automaticamente il file `.env` presente nella root del
+progetto. Le variabili già impostate nel processo hanno sempre priorità, quindi
+un profilo passato con `uv --env-file` non viene sovrascritto dal `.env`
+standard.
+
+Avvio con la configurazione `.env`:
+
+```powershell
+uv run uvicorn app.main:app --reload
+```
+
+Per confrontare più modelli si possono creare profili locali ignorati da Git,
+per esempio `.env.qwen25` e `.env.qwen35`, quindi avviare un solo profilo alla
+volta:
+
+```powershell
+uv run --env-file .env.qwen25 uvicorn app.main:app
+```
+
+```powershell
+uv run --env-file .env.qwen35 uvicorn app.main:app
+```
+
+Il valore di `LOCAL_LLM_MODEL` deve coincidere esattamente con l'identificativo
+restituito da `GET http://localhost:1234/v1/models`. Dopo ogni cambio di profilo
+occorre riavviare il backend; `--reload` non è consigliato durante confronti di
+prestazioni perché può riavviare il processo durante il test.
 
 Se il backend gira dentro Docker, usare:
 
@@ -718,8 +815,78 @@ Risposta attesa:
 {
   "status": "ok",
   "project": "Python Developer AI Evolutivo",
-  "milestone": "M01",
+  "milestone": "M02",
   "database": "connected"
+}
+```
+
+## Smoke test ripetibile LM Studio
+
+La suite ordinaria non richiede LM Studio e salta automaticamente lo smoke
+test. Con server e modello già avviati, eseguirlo esplicitamente in PowerShell:
+
+```powershell
+$env:RUN_LM_STUDIO_SMOKE = "1"
+uv run pytest -q tests/test_lm_studio_smoke.py
+Remove-Item Env:RUN_LM_STUDIO_SMOKE
+```
+
+Per verificare un profilo specifico:
+
+```powershell
+$env:RUN_LM_STUDIO_SMOKE = "1"
+uv run --env-file .env.qwen25 pytest -q tests/test_lm_studio_smoke.py
+uv run --env-file .env.qwen35 pytest -q tests/test_lm_studio_smoke.py
+Remove-Item Env:RUN_LM_STUDIO_SMOKE
+```
+
+Il test controlla che l'ID configurato sia presente in `/v1/models` e che una
+chat completion reale produca testo non vuoto.
+
+### Collaudi locali registrati
+
+Verifiche svolte tra l'11 e il 12 luglio 2026:
+
+| Modello | Esito osservato |
+|---|---|
+| `qwen2.5-coder-7b-instruct` | Endpoint modelli, `LocalLLMClient` e flusso `/chat` reale completati con risposta testuale. |
+| `qwen/qwen3.5-9b` | ID modello verificato; con `max_tokens=1200` alcune richieste hanno consumato il budget nel reasoning e terminato con `finish_reason=length` e contenuto vuoto. |
+
+Il secondo comportamento è ora esposto come `local_llm_token_limit`. I risultati
+non stabiliscono automaticamente quale modello sia migliore: qualità, latenza e
+parametri devono essere confrontati sullo stesso insieme di prompt.
+
+Il 12 luglio 2026 lo smoke test automatizzato è stato eseguito anche sul profilo
+locale configurato: modello trovato in `/v1/models` e generazione non vuota
+completata in circa 11 secondi.
+
+Tipi di errore controllato restituiti in `error.type`:
+
+| Tipo | Significato |
+|---|---|
+| `local_llm_timeout` | Il modello non ha risposto entro il timeout. |
+| `local_llm_unavailable` | Il server LM Studio non è raggiungibile. |
+| `local_llm_request_error` | La comunicazione HTTP si è interrotta. |
+| `local_llm_model_unavailable` | Il modello configurato non è caricato o non esiste. |
+| `local_llm_context_length_exceeded` | Il prompt supera la finestra di contesto. |
+| `local_llm_http_error` | LM Studio ha restituito un altro errore HTTP. |
+| `local_llm_invalid_json` | La risposta non contiene JSON valido. |
+| `local_llm_invalid_payload` | Il JSON non rispetta il formato OpenAI-compatible atteso. |
+| `local_llm_token_limit` | La generazione è terminata per limite token. |
+| `local_llm_empty_response` | La generazione è conclusa senza contenuto testuale. |
+
+Quando il retrieval non trova elementi, `/chat` continua a interrogare il
+modello ma aggiunge un warning esplicito in `warnings`.
+
+L'endpoint esegue realmente `SELECT 1` sulla sessione database. Se la query non
+riesce restituisce HTTP `503`:
+
+```json
+{
+  "status": "error",
+  "project": "Python Developer AI Evolutivo",
+  "milestone": "M02",
+  "database": "unavailable"
 }
 ```
 
@@ -736,7 +903,7 @@ uv run pytest -v
 Risultato attuale validato:
 
 ```text
-22 passed, 33 warnings
+56 passed, 1 skipped, 1 warning
 ```
 
 I test coprono:
@@ -751,6 +918,7 @@ I test coprono:
 - memory search;
 - ask service;
 - chat endpoint;
+- integrazione `/chat` con database, retriever e memoria M01 reali;
 - ConversationService;
 - IntentAnalyzer;
 - PromptBuilder;
@@ -765,14 +933,6 @@ I test M02 usano mock e non richiedono LM Studio acceso.
 
 I warning presenti non bloccano il progetto.
 
-## FastAPI `on_event` deprecato
-
-```text
-on_event is deprecated, use lifespan event handlers instead.
-```
-
-Da sistemare in una fase futura migrando a `lifespan`.
-
 ## Starlette TestClient / httpx
 
 ```text
@@ -780,28 +940,6 @@ Using httpx with starlette.testclient is deprecated; install httpx2 instead.
 ```
 
 Non blocca i test.
-
-## `datetime.utcnow()` deprecato
-
-```text
-datetime.datetime.utcnow() is deprecated
-```
-
-In futuro sostituire:
-
-```python
-datetime.utcnow
-```
-
-con:
-
-```python
-from datetime import UTC, datetime
-
-datetime.now(UTC)
-```
-
----
 
 # Esempio flusso reale M02
 
@@ -883,7 +1021,7 @@ Stato attuale:
 
 ```text
 M02 — Local AI Layer e Conversation Manager
-STATO: COMPLETATA FUNZIONALMENTE
+STATO: STABILIZZATA E VERIFICATA
 ```
 
 ---

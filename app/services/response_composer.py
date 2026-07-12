@@ -1,7 +1,5 @@
 """Compose API responses for the /chat endpoint."""
 
-from typing import Any
-
 from app.core.llm_config import LocalLLMConfig
 from app.schemas.chat_schema import (
     ChatError,
@@ -11,6 +9,7 @@ from app.schemas.chat_schema import (
     LLMInfo,
 )
 from app.services.local_llm_client import LocalLLMError
+from app.services.text_memory_retriever import MemoryResults
 
 
 class ResponseComposer:
@@ -21,7 +20,7 @@ class ResponseComposer:
         answer: str,
         mode: ChatMode,
         intent: IntentName,
-        memory_used: dict[str, list[Any]],
+        memory_used: MemoryResults,
         config: LocalLLMConfig,
         warnings: list[str] | None = None,
     ) -> ChatResponse:
@@ -41,8 +40,9 @@ class ResponseComposer:
         error: LocalLLMError,
         mode: ChatMode,
         intent: IntentName,
-        memory_used: dict[str, list[Any]],
+        memory_used: MemoryResults,
         config: LocalLLMConfig,
+        warnings: list[str] | None = None,
     ) -> ChatResponse:
         return ChatResponse(
             answer=None,
@@ -50,6 +50,6 @@ class ResponseComposer:
             intent=intent,
             memory_used=memory_used,
             llm=LLMInfo(provider="local", engine=config.provider, model=config.model),
-            warnings=[],
+            warnings=warnings or [],
             error=ChatError(type=error.error_type, message=error.message),
         )
