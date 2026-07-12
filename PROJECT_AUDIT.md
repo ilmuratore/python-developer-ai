@@ -3,9 +3,15 @@
 **Progetto:** Python Developer AI Evolutivo  
 **Data audit:** 10 luglio 2026  
 **Ambito:** paper fondativo, documenti M01-M03, README, codice applicativo, configurazione e test  
-**Stato dell'audit:** completato; nessun file applicativo modificato
+**Stato dell'audit:** aggiornato dopo la stabilizzazione M02
 
 **Aggiornamento 11 luglio 2026:** la baseline Git sicura è stata pubblicata su `origin/main` e il finding M01-01 è stato risolto sul branch `codex/close-m01`. Lessons dispone ora di service, route e test; la suite aggiornata conta 22 test passanti e i controlli Ruff/Black passano.
+
+**Aggiornamento 12 luglio 2026:** sul branch `codex/stabilize-m02` sono stati
+unificati retrieval e contratti, completati error handling e test di
+integrazione, verificato LM Studio con uno smoke test reale e allineata la
+documentazione. Stato verificato: 56 test passanti, 1 smoke opzionale saltato,
+1 warning esterno; Ruff, Black e lockfile passano.
 
 ## 1. Obiettivo
 
@@ -29,16 +35,19 @@ L'audit distingue sempre tra:
 | Area | Valutazione | Sintesi |
 |---|---|---|
 | M01 | Completata | Il nucleo di memoria e il modulo Lessons rispettano il contratto M01 e sono coperti da test. |
-| M02 | Implementata con riserve | Esistono client LLM, prompt, intenti, orchestrazione e `/chat`, ma l'integrazione reale con LM Studio non è verificata e il Conversation Manager è single-turn. |
+| M02 | Stabilizzata | Contratto single-turn esplicito, retrieval unico, integrazione reale verificata e comportamento documentato. |
 | M03 | Non iniziata | 0/10 fasi della roadmap interna completate; nessun componente semantico presente. |
-| Documentazione | Non ancora normativa | Contratti API, packaging e stati milestone differiscono tra i file. |
-| Test | Verdi ma incompleti | 18 test passano; coprono M01 e una M02 prevalentemente mockata. |
-| Qualità | Da sistemare | Ruff e Black non passano. |
+| Documentazione | Allineata per M01/M02 | README operativo e audit riflettono il codice; la patch M02 obsoleta è archiviata. |
+| Test | Verdi | 56 test passano; lo smoke LM Studio è opzionale nella suite ordinaria ed è stato eseguito con successo. |
+| Qualità | Verificata | Ruff, Black e lockfile passano; resta un warning esterno Starlette/httpx. |
 | Repository | Baseline sicura | `main` è pubblicato; `.env`, `memory.db` e cache sono esclusi da Git. |
 
 ### Verdetto
 
-La dicitura del README **"M03 - Prossima milestone"** è coerente con il codice: la M03 non è stata ancora avviata. Le fondamenta M01/M02 sono presenti, ma prima di iniziare M03 è opportuno chiudere le incongruenze P0 e P1 riportate in questo documento.
+La dicitura del README **"M03 - Prossima milestone"** è coerente con il codice:
+M01 è completata e M02 è stabilizzata e verificata. Le incongruenze M02 P0/P1
+sono state chiuse o trasformate in decisioni esplicite; il prossimo blocco è la
+normalizzazione normativa della specifica M03.
 
 ## 3. Fonti analizzate
 
@@ -49,7 +58,7 @@ La dicitura del README **"M03 - Prossima milestone"** è coerente con il codice:
 - `papers/Milestone 02.docx`
 - `papers/Milestone 03 - Memoria Semantica e Retrieval Avanzato.docx`
 - `README.md`
-- `README_M02_PATCH.md`
+- `docs/archive/README_M02_PATCH.md` (storico, non normativo)
 
 ### Implementazione
 
@@ -79,10 +88,11 @@ uv run pytest -p no:cacheprovider -v
 Esito:
 
 ```text
-18 passed, 26 warnings in 0.22s
+56 passed, 1 skipped, 1 warning
 ```
 
-Il risultato conferma il dato del README, salvo la normale variazione del tempo di esecuzione.
+Il risultato è allineato al README. Lo smoke test è escluso per default perché
+richiede LM Studio attivo.
 
 ### 4.2 Qualità statica
 
@@ -91,11 +101,8 @@ uv run ruff check app tests
 uv run black --check app tests
 ```
 
-Esito:
-
-- Ruff: 6 errori, di cui 3 correggibili automaticamente;
-- Black: 43 file da riformattare;
-- Black segnala inoltre una configurazione target non esplicita rispetto a Python 3.14.
+Esito corrente: Ruff e Black passano sull'intero repository; entrambi usano il
+target Python 3.14. Anche `uv lock --check` passa.
 
 ### 4.3 LLM locale
 
@@ -105,7 +112,9 @@ Verifica eseguita il 10 luglio 2026:
 GET http://localhost:1234/v1/models
 ```
 
-Esito: connessione rifiutata; il server LM Studio non era attivo durante l'audit. Questo non dimostra che non sia mai stato collaudato, ma impedisce di considerare verificato oggi il criterio operativo M02.
+Esito iniziale: connessione rifiutata. Esito aggiornato il 12 luglio 2026: smoke
+test ripetibile superato sul profilo configurato, modello presente in
+`/v1/models` e risposta non vuota in circa 11 secondi.
 
 ### 4.4 Stato Git
 
@@ -182,7 +191,7 @@ Sono stati aggiunti test create/list/read/not-found per Lessons, Corrections, Bu
 
 ### 6.2 Gap M02
 
-#### M02-01 - `/chat` non usa il MemoryService documentato - priorità P0
+#### M02-01 - `/chat` non usa il MemoryService documentato - risolto
 
 Il flusso documentato è `ConversationService -> MemoryService/Memory Retriever`. Il codice implementa invece cinque query direttamente dentro `ConversationService` (`app/services/conversation_service.py:82-246`).
 
@@ -198,13 +207,22 @@ Conseguenze:
 - campi come `related_concepts`, `examples`, `common_errors`, `teaching_notes` e test associati non sono ricercati allo stesso modo;
 - la M03 non dispone di un retriever testuale unico da integrare con quello semantico.
 
-#### M02-02 - Code Memory non validate usate nel prompt - priorità P0
+La stabilizzazione M02 ha introdotto `TextMemoryRetriever`, usato da
+`/memory/search`, `/ask` e `/chat`. Matching, campi ricercati, serializzazione e
+ordinamento sono ora definiti in un solo punto e coperti da test di equivalenza.
+
+#### M02-02 - Code Memory non validate usate nel prompt - risolto
 
 Lo schema consente `validated=False` (`app/schemas/code_memory_schema.py:14`), ma `/chat` non filtra questo campo (`app/services/conversation_service.py:216-245`) e il PromptBuilder inserisce comunque il codice (`app/services/prompt_builder.py:99-103`).
 
 Questo contrasta con la promessa documentale di usare esempi di codice validati.
 
-#### M02-03 - Conversation Manager solo single-turn - priorità P1
+Il retriever accetta ora il vincolo `validated_code_only`: `/ask` e `/chat` lo
+abilitano, mentre `/memory/search` mantiene visibili tutti i record per
+l'ispezione. Test unitari ed end-to-end verificano che il codice non validato non
+raggiunga il prompt.
+
+#### M02-03 - Conversation Manager solo single-turn - risolto
 
 `ChatRequest` contiene soltanto `message` e `mode` (`app/schemas/chat_schema.py:30-32`). Non esistono:
 
@@ -214,41 +232,82 @@ Questo contrasta con la promessa documentale di usare esempi di codice validati.
 - domande aperte;
 - decisioni prese.
 
-Il componente è un buon orchestratore di singola richiesta, ma non implementa ancora il Conversation Manager persistente descritto nel paper fondativo. Occorre decidere se documentare esplicitamente M02 come single-turn o introdurre una milestone dedicata alle conversazioni persistenti.
+Decisione formalizzata durante la stabilizzazione M02: il componente è
+normativamente un orchestratore single-turn. Il contratto API e OpenAPI rifiuta
+campi extra come `conversation_id` e `history`; README e test dichiarano che non
+esiste stato implicito tra chiamate. Il Conversation Manager persistente resta
+rinviato a una milestone dedicata e non è un prerequisito M03.
 
-#### M02-04 - `learn_concept` e `save_correction` non salvano - priorità P1
+#### M02-04 - `learn_concept` e `save_correction` non salvano - risolto
 
 Gli intenti sono riconosciuti, ma il flusso esegue sempre retrieval, prompt e chiamata LLM. Non chiama servizi di scrittura. Il nome `save_correction` può quindi comunicare una persistenza che non avviene.
 
-Il paper M02 rinvia il salvataggio automatico avanzato; questa limitazione va resa esplicita nel README e nel contratto API.
+Decisione formalizzata durante la stabilizzazione M02: entrambi gli intenti sono
+classificativi e non persistenti. Il contratto restituisce un warning, il prompt
+vieta di dichiarare un salvataggio inesistente e i test verificano che il
+database non venga modificato. Il salvataggio conversazionale è rinviato a una
+milestone futura con estrazione strutturata, validazione, conferma e deduplica.
 
-#### M02-05 - Modalità operative prevalentemente nominali - priorità P1
+#### M02-05 - Modalità operative prevalentemente nominali - risolto
 
-La modalità viene risolta correttamente, ma il PromptBuilder inserisce soltanto il suo nome. Non esistono istruzioni o strategie distinte per Student, Tutor, Developer, Tester, Debugger, Reviewer e Architect. Inoltre nessun intento automatico conduce alla modalità Architect.
+Il PromptBuilder applica ora istruzioni distinte per Student, Tutor, Developer,
+Tester, Debugger, Reviewer e Architect. Il nuovo intento
+`design_architecture` conduce automaticamente alla modalità Architect. I test
+verificano una caratteristica normativa specifica per ogni strategia.
 
-#### M02-06 - Preferenze e decisioni progettuali senza persistenza - priorità P1
+#### M02-06 - Preferenze e decisioni progettuali senza persistenza - risolto
 
-Il prompt afferma che l'assistente usa preferenze dell'utente, ma i soli modelli persistenti sono Concept, Lesson, Correction, BugMemory e CodeMemory. Preferenze, memoria progettuale e decisioni architetturali non hanno un contratto dati.
+La promessa non supportata è stata rimossa. Il prompt vieta esplicitamente di
+inventare preferenze o decisioni progettuali e usa soltanto la memoria realmente
+fornita. Eventuali tipi persistenti dedicati restano una capacità futura, non un
+requisito M02.
 
-#### M02-07 - Gestione payload LLM non valido incompleta - priorità P1
+#### M02-07 - Gestione payload LLM non valido incompleta - risolto
 
 `response.json()` è eseguito fuori dal blocco `try` (`app/services/local_llm_client.py:64`). JSON malformato o payload non-dizionario può quindi produrre un errore non controllato invece di `ChatError`.
 
-Non esistono inoltre gestione specifica del prompt troppo lungo o warning quando la memoria è assente.
+La stabilizzazione M02 gestisce ora JSON malformato, payload inatteso, modello
+non disponibile, finestra di contesto superata, limite token, risposta vuota e
+le precedenti classi di errore HTTP/rete. Tutti i casi diventano
+`LocalLLMError` con un tipo stabile riportato da `/chat`. L'assenza di memoria
+produce inoltre un warning esplicito. I test usano `httpx.MockTransport` e non
+richiedono LM Studio attivo.
 
-#### M02-08 - `.env` non caricato dal codice - priorità P1
+#### M02-08 - `.env` non caricato dal codice - risolto
 
-I valori in `.env.example` e i default Python coincidono, ma `llm_config.py` usa soltanto `os.getenv`. Non è presente `python-dotenv` e non è documentato un loader esterno. La sola copia di `.env.example` in `.env` non configura necessariamente il processo.
+La stabilizzazione M02 ha introdotto `python-dotenv`: `llm_config.py` carica
+automaticamente il `.env` dalla root senza sovrascrivere le variabili già
+presenti nel processo. I profili passati con `uv --env-file` hanno quindi
+priorità. Test isolati verificano sia il caricamento sia la precedenza, senza
+leggere il file `.env` reale.
 
-#### M02-09 - Collaudo reale non dimostrato - priorità P1
+#### M02-09 - Collaudo reale non dimostrato - risolto
 
 I test `/chat` sostituiscono interamente `ConversationService.chat`; i test del servizio usano un fake LLM e mockano il retrieval. Il test del client copre soltanto `_extract_answer`.
 
 Durante questo audit LM Studio non era raggiungibile. Il codice dell'integrazione esiste, ma i criteri "server risponde" e "LocalLLMClient comunica con il modello" non sono verificati in modo ripetibile.
 
-#### M02-10 - Metadata e health ancora M01 - priorità P1
+Aggiornamento stabilizzazione M02: è ora presente un test deterministico
+end-to-end di `/chat` che usa route, database, endpoint di scrittura M01,
+retriever, PromptBuilder, LocalLLMClient e ResponseComposer reali; viene simulato
+soltanto il confine HTTP LM Studio. Il test verifica anche l'esclusione del
+codice non validato. Resta da versionare lo smoke test opzionale contro un
+server LM Studio realmente attivo.
 
-`app/main.py:14-18`, la root e `/health` dichiarano M01. Il test health fissa esplicitamente `milestone == "M01"`. Inoltre `database: connected` è hard-coded e non esegue una query diagnostica.
+È stato inoltre aggiunto `tests/test_lm_studio_smoke.py`, escluso dalla suite
+ordinaria e attivabile con `RUN_LM_STUDIO_SMOKE=1`. Verifica l'ID attraverso
+`/v1/models` ed esegue una generazione reale con `LocalLLMClient`.
+
+Lo smoke test è stato eseguito con successo il 12 luglio 2026 sul profilo locale
+configurato: il modello è stato trovato e la generazione ha prodotto testo non
+vuoto in circa 11 secondi.
+
+#### M02-10 - Metadata e health ancora M01 - risolto
+
+La stabilizzazione M02 ha aggiornato metadata, root e OpenAPI alla versione
+`0.2.0`/M02. `/health` esegue ora `SELECT 1`, restituisce HTTP `200` quando il
+database risponde e HTTP `503` senza esporre dettagli interni quando non è
+disponibile. Lo startup usa inoltre il lifespan FastAPI al posto di `on_event`.
 
 ## 7. Punto raggiunto nella M03
 
@@ -281,19 +340,19 @@ Durante questo audit LM Studio non era raggiungibile. Il codice dell'integrazion
 | Prerequisito | Stato |
 |---|---|
 | SQLite e SQLAlchemy | Disponibile |
-| Cinque modelli di memoria M01 | Disponibili, ma Lessons senza API |
-| Ricerca testuale | Disponibile, ma triplicata |
+| Cinque modelli di memoria M01 | Disponibili; Lessons espone create/list/read |
+| Ricerca testuale | Disponibile tramite un unico `TextMemoryRetriever` |
 | `/chat` con inserimento memoria nel prompt | Disponibile |
 | PromptBuilder | Disponibile |
-| LLM locale OpenAI-compatible | Implementato, non verificato operativamente oggi |
+| LLM locale OpenAI-compatible | Implementato e verificato con smoke test reale |
 
 ### 7.4 Blocchi tecnici prima della M03
 
-1. Il `top_k=5` corrente è applicato cinque volte, una per tipo: il prompt può ricevere fino a 25 record, non i migliori cinque globali.
+1. Il retrieval testuale non applica ancora uno score o un `top_k` globale: con molta memoria il prompt può crescere senza ranking.
 2. La ricerca testuale non produce un punteggio normalizzato utilizzabile nella formula ibrida.
 3. Non esiste una rappresentazione testuale canonica da incorporare per ciascun tipo di memoria.
 4. I CRUD non espongono hook uniformi per creare, aggiornare o eliminare embedding.
-5. `ChatResponse.memory_used` è `dict[str, list[Any]]`; la response M03 richiede anche campi scalari come `retrieval_mode`.
+5. `ChatResponse.memory_used` è tipizzato; M03 dovrà estenderlo in modo retrocompatibile con score e provenienza del retrieval.
 6. Non esiste una strategia di migrazione/versionamento: lo schema viene creato con `Base.metadata.create_all()`.
 
 ## 8. Incongruenze documentazione-codice consolidate
@@ -304,15 +363,15 @@ Durante questo audit LM Studio non era raggiungibile. Il codice dell'integrazion
 | DOC-02 | P0 | `requirements.txt` contro `pyproject.toml` | Il repository usa realmente `pyproject.toml` e `uv.lock`; `requirements.txt` non esiste. La patch M02 e i paper sono obsoleti su questo punto. |
 | DOC-03 | Risolto | Lessons dichiarato ma non implementato | Service, route, registrazione e test Lessons aggiunti l'11 luglio 2026. |
 | DOC-04 | P1 | M02 "completata funzionalmente" | Il core è implementato, ma non esiste prova versionata del collaudo LM Studio; oggi il server non risponde. |
-| DOC-05 | P1 | Health e metadata M01 | README dichiara M02 completata; codice e test dichiarano M01. |
-| DOC-06 | P1 | Conversation Manager | Il fondativo descrive stato conversazionale; il codice è single-turn. |
-| DOC-07 | P1 | Evoluzione automatica | Gli intenti di apprendimento/correzione non aggiornano la memoria. |
-| DOC-08 | P1 | Memorie di preferenze/progetto | Promesse nei documenti e nel prompt, ma prive di modello persistente. |
-| DOC-09 | P1 | Error handling documentato | Parte degli errori è gestita; JSON invalido e prompt troppo lungo non lo sono. |
+| DOC-05 | Risolto | Health e metadata M01 | Metadata, root, OpenAPI e health dichiarano M02; il database viene verificato con una query reale. |
+| DOC-06 | Risolto | Conversation Manager | M02 è dichiarata e testata come single-turn; la persistenza conversazionale è rinviata. |
+| DOC-07 | Risolto | Evoluzione automatica | Gli intenti sono classificativi in M02; il salvataggio conversazionale è pianificato per una milestone futura. |
+| DOC-08 | Risolto | Memorie di preferenze/progetto | M02 non ne promette la persistenza e vieta al modello di inventarle; tipi dedicati sono rinviati. |
+| DOC-09 | Risolto | Error handling documentato | Errori rete, HTTP, modello, contesto, JSON, payload, token e risposta vuota hanno tipi stabili e test locali. |
 | DOC-10 | P1 | M03 ranking | Formula, normalizzazione, soglia e gestione dei risultati presenti in un solo canale non sono definiti in modo deterministico. |
 | DOC-11 | P2 | Documento M03 contaminato da markup | Sono presenti `text id=`, `json id=`, fence non chiusi e sezioni con stile errato. |
-| DOC-12 | P2 | Patch M02 senza lifecycle | Non è marcata come storica/applicata e prescrive una struttura non più usata. |
-| DOC-13 | P2 | Struttura README non reale | Sono elencati `app/core/config.py` e `app/routes/lessons.py`, entrambi assenti. |
+| DOC-12 | Risolto | Patch M02 senza lifecycle | Spostata in `docs/archive` con avviso esplicito di documento non normativo. |
+| DOC-13 | Risolto | Struttura README non reale | Struttura aggiornata ai file applicativi e all'archivio documentale correnti. |
 | DOC-14 | P2 | Roadmap code generation | Non distingue capacità generica del LLM M02 dai sottosistemi applicativi rinviati a M04. |
 
 ## 9. Rischi di repository e sicurezza
@@ -340,28 +399,22 @@ La baseline intenzionale è stata creata e pubblicata su `origin/main`. Le modif
 
 ### Copertura confermata
 
-- health check;
-- Concepts CRUD;
-- memory overview e ricerca testuale;
-- `/ask` con e senza memoria;
-- quattro intenti principali;
-- contenuto base del prompt;
-- ResponseComposer tramite ConversationService;
-- gestione di un errore LLM simulato;
-- routing `/chat` con servizio completamente mockato.
+- health check reale e failure database;
+- lifecycle M01 previsto per tutti i cinque tipi di memoria;
+- overview, retriever testuale unico e `/ask`;
+- contratto tipizzato e OpenAPI di `/chat`;
+- modalità operative, intenti e selezione `auto`;
+- assenza di persistenza implicita e rifiuto della cronologia M02;
+- PromptBuilder e filtro delle Code Memory non validate;
+- tassonomia completa degli errori `LocalLLMClient` tramite HTTP simulato;
+- flusso end-to-end `/chat` con database e memoria reali;
+- smoke test ripetibile eseguito contro LM Studio reale.
 
-### Copertura mancante o debole
+### Copertura mancante o rinviata
 
-- Lessons;
-- list/read di Correction, Bug Memory e Code Memory;
-- retrieval reale usato da `/chat`;
-- modalità `auto` e mapping completo;
-- `learn_concept`, `save_correction`, `ask_question`, `explain_code` e casi ambigui;
-- HTTP reale del LocalLLMClient;
-- timeout, connessione rifiutata, HTTP error e JSON malformato nel client;
-- validazione di payload e modalità non supportate;
-- memoria voluminosa e limite del prompt;
-- esclusione delle Code Memory non validate;
+- stress test con memoria voluminosa e budget del prompt;
+- confronto qualitativo ripetibile tra modelli diversi;
+- persistenza conversazionale e salvataggio automatico, fuori scope M02;
 - qualsiasi requisito M03.
 
 ## 11. Decisioni architetturali da rendere esplicite
@@ -370,8 +423,8 @@ Questi punti non sono dubbi bloccanti per l'audit, ma devono diventare decisioni
 
 1. **Fonte normativa:** usare `pyproject.toml` + `uv.lock`; archiviare o aggiornare le istruzioni `requirements.txt`.
 2. **Contratto `/chat`:** mantenere compatibilità M02 e aggiungere i metadati M03 in modo tipizzato, anziché sostituire silenziosamente `memory_used`.
-3. **Conversazione:** dichiarare M02 single-turn e pianificare la persistenza conversazionale separatamente, oppure introdurla prima di M03.
-4. **Aggiornamento memoria:** decidere se `learn_concept` e `save_correction` siano solo classificazioni o comandi persistenti.
+3. **Conversazione - deciso:** M02 è single-turn; la persistenza conversazionale sarà pianificata separatamente e non blocca M03.
+4. **Aggiornamento memoria - deciso:** in M02 `learn_concept` e `save_correction` sono classificazioni non persistenti; l'automazione richiederà una milestone futura.
 5. **Retrieval testuale:** unificare `/memory/search`, `/ask` e `/chat` dietro un solo servizio.
 6. **Ranking ibrido:** definire score testuale, normalizzazione, fallback per canale mancante, deduplica, soglia e `top_k` globale.
 7. **Testo canonico embedding:** definire come trasformare ogni memoria in testo e quali metadati conservare.
@@ -379,7 +432,10 @@ Questi punti non sono dubbi bloccanti per l'audit, ma devono diventare decisioni
 9. **Migrazioni:** introdurre una strategia versionata prima della tabella `MemoryEmbedding`.
 10. **Memorie aggiuntive:** decidere se preferenze e decisioni progettuali diventano tipi autonomi o categorie di Correction/Lesson.
 
-## 12. Piano di correzione consigliato
+## 12. Piano di correzione originario
+
+Le fasi A-C descritte sotto sono state completate; la fase D è il prossimo
+blocco operativo dopo il merge della stabilizzazione M02.
 
 ### Fase A - Mettere in sicurezza e creare la baseline
 
@@ -431,24 +487,26 @@ M03 dovrebbe iniziare solo quando sono vere tutte queste condizioni:
 - [x] `.env` e `memory.db` sono esclusi da Git;
 - [x] esiste una baseline Git;
 - [x] Lessons è accessibile e testato;
-- [ ] esiste un solo retriever testuale;
-- [ ] Code Memory non validate non entrano nel prompt;
-- [ ] il contratto `/chat` è normativo e tipizzato;
-- [ ] health e metadata riflettono lo stato reale;
+- [x] esiste un solo retriever testuale;
+- [x] Code Memory non validate non entrano nel prompt;
+- [x] il contratto `/chat` è normativo e tipizzato;
+- [x] health e metadata riflettono lo stato reale;
 - [x] `pytest` passa;
 - [x] Ruff passa;
 - [x] Black passa;
-- [ ] è disponibile un test smoke LM Studio ripetibile oppure M02 è dichiarata esplicitamente "code-complete, integration pending";
+- [x] è disponibile ed è stato eseguito un test smoke LM Studio ripetibile;
 - [ ] la specifica M03 è ripulita e approvata.
 
 ## 14. Conclusione
 
-Il progetto dispone di una base concreta e funzionante: memoria persistente, ricerca testuale, endpoint `/ask`, integrazione LLM locale e `/chat`. Non è però ancora corretto considerare iniziata la M03.
+Il progetto dispone di una base M01/M02 stabilizzata e verificata: memoria
+persistente, retrieval testuale unico, `/ask`, `/chat`, integrazione LLM locale,
+contratti tipizzati e test automatici/smoke. M03 non è ancora iniziata.
 
-I primi due passaggi sono stati completati. Il punto di ripartenza corrente non è ancora scrivere `EmbeddingService`, ma:
+Il punto di ripartenza corrente non è ancora scrivere `EmbeddingService`, ma:
 
-1. stabilizzare contratto e retrieval M02;
-2. rendere normativa la specifica M03;
+1. rendere normativa la specifica M03;
+2. trasformarne i criteri in test di accettazione;
 3. iniziare M03.1.
 
 Seguendo questo ordine, la M03 potrà essere implementata senza propagare le incongruenze attuali nella parte semantica del sistema.

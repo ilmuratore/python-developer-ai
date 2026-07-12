@@ -29,3 +29,10 @@ def test_intent_analyzer_detects_review_code():
         IntentAnalyzer().analyze("Rivedi questo codice, è scritto bene?")
         == "review_code"
     )
+
+
+def test_intent_analyzer_detects_architecture_design():
+    assert (
+        IntentAnalyzer().analyze("Progetta l'architettura del sistema")
+        == "design_architecture"
+    )

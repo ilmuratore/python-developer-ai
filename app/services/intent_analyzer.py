@@ -26,6 +26,18 @@ class IntentAnalyzer:
         if any(
             keyword in text
             for keyword in [
+                "progetta l'architettura",
+                "progetta architettura",
+                "architettura del sistema",
+                "decisione architetturale",
+                "design del sistema",
+            ]
+        ):
+            return "design_architecture"
+
+        if any(
+            keyword in text
+            for keyword in [
                 "pytest",
                 "scrivi test",
                 "genera test",
