@@ -51,22 +51,22 @@ Ogni fase deve essere chiusa con:
 - [x] Completare la gestione degli errori del LocalLLMClient.
 - [x] Aggiungere test di integrazione tra `/chat` e memoria reale.
 - [x] Eseguire e registrare uno smoke test con LM Studio.
-- [x] Aggiornare README e archiviare `README_M02_PATCH.md` come documento storico.
+- [x] Aggiornare README e rimuovere la patch M02 obsoleta.
 - [x] Portare pytest, Ruff e Black a esito positivo.
 - [x] Dichiarare M02 completata con criteri verificabili.
 
-## 4. Normalizzazione della specifica M03
+## 4. Normalizzazione della specifica M03 - completata
 
-- [ ] Ripulire il DOCX M03 dai residui di markup.
-- [ ] Definire un contratto M03 compatibile con `ChatResponse` M02.
-- [ ] Definire lo score della ricerca testuale.
-- [ ] Definire normalizzazione, pesi, soglia e `top_k` globale.
-- [ ] Definire deduplica e comportamento quando manca uno dei due canali.
-- [ ] Definire il testo canonico da incorporare per ciascun tipo di memoria.
-- [ ] Definire metadati e versionamento degli embedding.
-- [ ] Scegliere e documentare la strategia di migrazione del database.
-- [ ] Trasformare i criteri M03 in test di accettazione tracciabili.
-- [ ] Approvare il documento M03 come specifica normativa.
+- [x] Convertire e ripulire la specifica Markdown M03 dai residui di markup.
+- [x] Definire un contratto M03 compatibile con `ChatResponse` M02.
+- [x] Definire lo score della ricerca testuale.
+- [x] Definire normalizzazione, pesi, soglia e `top_k` globale.
+- [x] Definire deduplica e comportamento quando manca uno dei due canali.
+- [x] Definire il testo canonico da incorporare per ciascun tipo di memoria.
+- [x] Definire metadati e versionamento degli embedding.
+- [x] Scegliere e documentare la strategia di migrazione del database.
+- [x] Trasformare i criteri M03 in test di accettazione tracciabili.
+- [x] Approvare il documento M03 come specifica normativa.
 
 ## 5. Implementazione M03
 
