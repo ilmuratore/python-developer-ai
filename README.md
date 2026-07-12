@@ -99,16 +99,34 @@ python-developer-ai/
 │       └── response_composer.py
 │
 ├── tests/
+├── papers/
+│   ├── README.md
+│   ├── Paper Fondativo e Documento di Istruzioni.md
+│   ├── Milestone 01 - Python Developer AI Evolutivo.md
+│   ├── Milestone 02.md
+│   └── Milestone 03 - Memoria Semantica e Retrieval Avanzato.md
 ├── pyproject.toml
 ├── uv.lock
 ├── .env.example
-├── docs/
-│   └── archive/
-│       └── README_M02_PATCH.md
 ├── PROJECT_AUDIT.md
 ├── ROADMAP.md
 └── README.md
 ```
+
+## Autorità documentale
+
+I documenti hanno ruoli distinti:
+
+1. `papers/Milestone 03 - Memoria Semantica e Retrieval Avanzato.md` è la
+   specifica normativa per M03;
+2. `ROADMAP.md` registra lo stato delle fasi;
+3. `README.md` descrive installazione, contratti e uso operativo corrente;
+4. `PROJECT_AUDIT.md` conserva decisioni, incongruenze risolte e rischi;
+5. i paper fondativo, M01 e M02 sono riferimenti storici e non sostituiscono i
+   contratti stabilizzati nel codice e nel README.
+
+Le vecchie patch operative e il launcher `main.py` di esempio sono stati
+rimossi perché duplicavano o contraddicevano la struttura applicativa corrente.
 
 ---
 

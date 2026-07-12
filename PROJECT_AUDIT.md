@@ -45,20 +45,19 @@ L'audit distingue sempre tra:
 ### Verdetto
 
 La dicitura del README **"M03 - Prossima milestone"** è coerente con il codice:
-M01 è completata e M02 è stabilizzata e verificata. Le incongruenze M02 P0/P1
-sono state chiuse o trasformate in decisioni esplicite; il prossimo blocco è la
-normalizzazione normativa della specifica M03.
+M01 è completata, M02 è stabilizzata e la specifica M03 è normativa. Nessun
+componente semantico è ancora implementato; il prossimo blocco operativo è
+M03.1, configurazione embedding e baseline Alembic.
 
 ## 3. Fonti analizzate
 
 ### Documenti
 
-- `papers/Paper Fondativo e Documento di Istruzioni.docx`
-- `papers/Milestone 01 - Python Developer AI Evolutivo.docx`
-- `papers/Milestone 02.docx`
-- `papers/Milestone 03 - Memoria Semantica e Retrieval Avanzato.docx`
+- `papers/Paper Fondativo e Documento di Istruzioni.md`
+- `papers/Milestone 01 - Python Developer AI Evolutivo.md`
+- `papers/Milestone 02.md`
+- `papers/Milestone 03 - Memoria Semantica e Retrieval Avanzato.md`
 - `README.md`
-- `docs/archive/README_M02_PATCH.md` (storico, non normativo)
 
 ### Implementazione
 
@@ -359,8 +358,8 @@ disponibile. Lo startup usa inoltre il lifespan FastAPI al posto di `on_event`.
 
 | ID | Priorità | Incongruenza | Situazione osservata |
 |---|---|---|---|
-| DOC-01 | P0 | Contratto `/chat` non univoco | Il codice segue l'esempio principale del README; il paper M02 mostra forme diverse e M03 propone una forma incompatibile. |
-| DOC-02 | P0 | `requirements.txt` contro `pyproject.toml` | Il repository usa realmente `pyproject.toml` e `uv.lock`; `requirements.txt` non esiste. La patch M02 e i paper sono obsoleti su questo punto. |
+| DOC-01 | Risolto | Contratto `/chat` non univoco | La specifica M03 mantiene i campi M02 e aggiunge un sibling opzionale `retrieval`. |
+| DOC-02 | Risolto | `requirements.txt` contro `pyproject.toml` | La specifica normativa usa `pyproject.toml` e `uv.lock`; la patch M02 obsoleta è stata rimossa. |
 | DOC-03 | Risolto | Lessons dichiarato ma non implementato | Service, route, registrazione e test Lessons aggiunti l'11 luglio 2026. |
 | DOC-04 | P1 | M02 "completata funzionalmente" | Il core è implementato, ma non esiste prova versionata del collaudo LM Studio; oggi il server non risponde. |
 | DOC-05 | Risolto | Health e metadata M01 | Metadata, root, OpenAPI e health dichiarano M02; il database viene verificato con una query reale. |
@@ -368,9 +367,9 @@ disponibile. Lo startup usa inoltre il lifespan FastAPI al posto di `on_event`.
 | DOC-07 | Risolto | Evoluzione automatica | Gli intenti sono classificativi in M02; il salvataggio conversazionale è pianificato per una milestone futura. |
 | DOC-08 | Risolto | Memorie di preferenze/progetto | M02 non ne promette la persistenza e vieta al modello di inventarle; tipi dedicati sono rinviati. |
 | DOC-09 | Risolto | Error handling documentato | Errori rete, HTTP, modello, contesto, JSON, payload, token e risposta vuota hanno tipi stabili e test locali. |
-| DOC-10 | P1 | M03 ranking | Formula, normalizzazione, soglia e gestione dei risultati presenti in un solo canale non sono definiti in modo deterministico. |
-| DOC-11 | P2 | Documento M03 contaminato da markup | Sono presenti `text id=`, `json id=`, fence non chiusi e sezioni con stile errato. |
-| DOC-12 | Risolto | Patch M02 senza lifecycle | Spostata in `docs/archive` con avviso esplicito di documento non normativo. |
+| DOC-10 | Risolto | M03 ranking | Specificati score, rinormalizzazione per canale mancante, soglia 0.55, deduplica e top_k globale 5. |
+| DOC-11 | Risolto | Documento M03 contaminato da markup | Il file Word è stato sostituito da una specifica Markdown pulita e strutturata. |
+| DOC-12 | Risolto | Patch M02 senza lifecycle | File obsoleto rimosso dal repository. |
 | DOC-13 | Risolto | Struttura README non reale | Struttura aggiornata ai file applicativi e all'archivio documentale correnti. |
 | DOC-14 | P2 | Roadmap code generation | Non distingue capacità generica del LLM M02 dai sottosistemi applicativi rinviati a M04. |
 
@@ -417,19 +416,19 @@ La baseline intenzionale è stata creata e pubblicata su `origin/main`. Le modif
 - persistenza conversazionale e salvataggio automatico, fuori scope M02;
 - qualsiasi requisito M03.
 
-## 11. Decisioni architetturali da rendere esplicite
+## 11. Decisioni architetturali
 
 Questi punti non sono dubbi bloccanti per l'audit, ma devono diventare decisioni normative prima dell'implementazione M03.
 
-1. **Fonte normativa:** usare `pyproject.toml` + `uv.lock`; archiviare o aggiornare le istruzioni `requirements.txt`.
-2. **Contratto `/chat`:** mantenere compatibilità M02 e aggiungere i metadati M03 in modo tipizzato, anziché sostituire silenziosamente `memory_used`.
+1. **Fonte normativa - deciso:** usare `pyproject.toml` + `uv.lock`; le vecchie istruzioni `requirements.txt` sono state rimosse dal percorso operativo.
+2. **Contratto `/chat` - deciso:** mantenere i campi M02 e aggiungere un sibling opzionale `retrieval` tipizzato.
 3. **Conversazione - deciso:** M02 è single-turn; la persistenza conversazionale sarà pianificata separatamente e non blocca M03.
 4. **Aggiornamento memoria - deciso:** in M02 `learn_concept` e `save_correction` sono classificazioni non persistenti; l'automazione richiederà una milestone futura.
-5. **Retrieval testuale:** unificare `/memory/search`, `/ask` e `/chat` dietro un solo servizio.
-6. **Ranking ibrido:** definire score testuale, normalizzazione, fallback per canale mancante, deduplica, soglia e `top_k` globale.
-7. **Testo canonico embedding:** definire come trasformare ogni memoria in testo e quali metadati conservare.
-8. **Versione embedding:** salvare almeno modello, dimensione/versione e impronta del testo per evitare vettori incompatibili o obsoleti.
-9. **Migrazioni:** introdurre una strategia versionata prima della tabella `MemoryEmbedding`.
+5. **Retrieval testuale - deciso:** `/memory/search`, `/ask` e `/chat` usano `TextMemoryRetriever`.
+6. **Ranking ibrido - deciso:** formula, rinormalizzazione, deduplica, soglia e top_k globale sono normativi nel paper M03.
+7. **Testo canonico embedding - deciso:** campi e ordine sono definiti per tutti i tipi di memoria.
+8. **Versione embedding - deciso:** conservare modello, revisione, dimensione e SHA-256 del testo canonico.
+9. **Migrazioni - deciso:** introdurre Alembic in M03.1 prima di `MemoryEmbedding`.
 10. **Memorie aggiuntive:** decidere se preferenze e decisioni progettuali diventano tipi autonomi o categorie di Correction/Lesson.
 
 ## 12. Piano di correzione originario
@@ -443,7 +442,7 @@ blocco operativo dopo il merge della stabilizzazione M02.
 2. escludere `.env`, `memory.db`, cache e database locali;
 3. decidere quali paper versionare;
 4. creare il primo commit di baseline;
-5. marcare `README_M02_PATCH.md` come storico oppure rimuoverlo dal percorso operativo.
+5. rimuovere la patch M02 obsoleta dal percorso operativo - completato.
 
 ### Fase B - Chiudere formalmente M01
 
@@ -467,9 +466,9 @@ blocco operativo dopo il merge della stabilizzazione M02.
 9. registrare un test manuale/smoke ripetibile con LM Studio;
 10. portare Ruff e Black a esito positivo.
 
-### Fase D - Normalizzare la specifica M03
+### Fase D - Normalizzare la specifica M03 - completata
 
-1. ripulire il DOCX dai residui di markup;
+1. convertire in Markdown e ripulire la specifica dai residui di markup;
 2. fissare il contratto di response compatibile con M02;
 3. definire ranking e normalizzazione;
 4. definire testo canonico, metadati e versionamento embedding;
@@ -495,7 +494,7 @@ M03 dovrebbe iniziare solo quando sono vere tutte queste condizioni:
 - [x] Ruff passa;
 - [x] Black passa;
 - [x] è disponibile ed è stato eseguito un test smoke LM Studio ripetibile;
-- [ ] la specifica M03 è ripulita e approvata.
+- [x] la specifica M03 è ripulita e approvata.
 
 ## 14. Conclusione
 
@@ -503,10 +502,10 @@ Il progetto dispone di una base M01/M02 stabilizzata e verificata: memoria
 persistente, retrieval testuale unico, `/ask`, `/chat`, integrazione LLM locale,
 contratti tipizzati e test automatici/smoke. M03 non è ancora iniziata.
 
-Il punto di ripartenza corrente non è ancora scrivere `EmbeddingService`, ma:
+Il punto di ripartenza corrente è **M03.1**:
 
-1. rendere normativa la specifica M03;
-2. trasformarne i criteri in test di accettazione;
-3. iniziare M03.1.
+1. introdurre configurazione embedding e dipendenze;
+2. introdurre Alembic con baseline M02;
+3. automatizzare i gate ACC-M03-01 e ACC-M03-03.
 
 Seguendo questo ordine, la M03 potrà essere implementata senza propagare le incongruenze attuali nella parte semantica del sistema.
