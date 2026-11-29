@@ -1,3 +1,9 @@
+# Technical reference (M01–M02)
+
+> Documentazione estesa preservata dal README originale. Per una panoramica del progetto consulta il [README principale](../README.md). Le funzionalità pianificate per M03 non sono implementate.
+
+---
+
 # Python Developer AI Evolutivo
 
 Backend sperimentale per un assistente AI evolutivo specializzato in Python.

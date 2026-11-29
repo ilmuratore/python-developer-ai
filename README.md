@@ -1,110 +1,131 @@
 <div align="center">
 
-![Python Developer AI — local LLM and structured memory](assets/banner.svg)
+![Python Developer AI — illustrazione editoriale](assets/portfolio-cover.svg)
 
 # Python Developer AI
 
-**A Python backend combining persistent structured memory with a locally hosted language model.**
+**Backend sperimentale per un assistente tecnico Python con memoria strutturata e modello linguistico locale.**
 
-[![Python](https://img.shields.io/badge/Python-3.14%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Status](https://img.shields.io/badge/Status-Experimental-C07B4B)](PROJECT_AUDIT.md)
+![Python](https://img.shields.io/badge/Python-3.14%2B-446C83?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-498E76?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Persistent_memory-92735A)
+![Status](https://img.shields.io/badge/Stato-M02_stabilizzata-B18C62)
 
-[Technical reference](docs/TECHNICAL_REFERENCE.md) · [Project audit](PROJECT_AUDIT.md) · [Portfolio](https://ilmuratore.github.io/portfolio/projects/python-developer-ai/)
+[**Case study nel portfolio**](https://ilmuratore.github.io/portfolio/projects/python-developer-ai/) · [**Riferimento tecnico**](docs/TECHNICAL_REFERENCE.md) · [**Audit**](PROJECT_AUDIT.md) · [**Roadmap**](ROADMAP.md)
 
 </div>
 
-## Overview
+## Panoramica
 
-**Python Developer AI** is an experimental backend for a Python-focused assistant. It stores concepts, lessons, corrections, code examples and recurring bugs in SQLite, then retrieves relevant records to contextualize responses from a separately running local language model.
+Python Developer AI esplora l'integrazione di un **backend FastAPI**, memoria persistente e un **LLM eseguito localmente**. Il sistema permette di registrare concetti, lezioni, correzioni, bug ed esempi di codice, recuperare la conoscenza utile e costruire una risposta contestualizzata.
 
-The project distinguishes **persisted knowledge** from **model-generated answers**. It does not retrain a model when corrected and does not claim autonomous programming or self-improvement.
+Il progetto è un ambiente di sperimentazione per architetture AI e retrieval: **non è un agente autonomo in grado di apprendere senza supervisione**.
 
-## Features
+> [!NOTE]
+> La copertina è un'illustrazione concettuale, non uno screenshot di un'applicazione. L'API non prevede una GUI web autonoma.
 
-| Area | Implemented behavior |
+## Stato implementativo
+
+| Milestone | Ambito | Stato documentato |
+| --- | --- | --- |
+| **M01** | Memory Core: modelli, API e memorie strutturate | Completata |
+| **M02** | Chat single-turn, prompt builder, retrieval e LLM locale | Stabilizzata |
+| **M03** | Memoria semantica e retrieval avanzato | **Da sviluppare** |
+
+L'[audit tecnico](PROJECT_AUDIT.md) riporta 56 test passanti nella baseline M02 e uno smoke test LLM opzionale. Questo è un risultato **storico documentato**, non una nuova esecuzione dei test.
+
+## Funzionalità
+
+| Area | Comportamento attuale |
 | --- | --- |
-| **Structured memory** | Store and query concepts, lessons, corrections, code examples and bug records. |
-| **Search** | Textual retrieval of persisted knowledge. |
-| **REST API** | FastAPI routes for memory resources, search, basic ask and chat. |
-| **LLM connection** | HTTP client for a local OpenAI-compatible server such as LM Studio. |
-| **Conversation** | Intent analysis, prompt construction and response composition for a single request. |
-| **Health** | Database health endpoint and schema initialization on startup. |
-| **Testing** | `pytest` tests; external-service integrations are marked separately. |
+| **Memory Core** | CRUD di concetti e memorie attraverso endpoint strutturati |
+| **Correzioni** | Registrazione esplicita di correzioni, incluse memorie tecniche |
+| **Retrieval** | Recupero di conoscenza pertinente alla richiesta |
+| **Chat locale** | Composizione del prompt e chiamata a LM Studio tramite API compatibile |
+| **Strategie** | Modalità tutor, developer, debugger, reviewer, architect e altre |
+| **Error handling** | Risposta tipizzata quando il server LLM non è disponibile |
+| **Test** | Suite pytest e test di integrazione opzionali |
 
-> [!IMPORTANT]
-> The `/chat` endpoint is **single-turn**. SQLite knowledge persists, but there is no automatic conversation-history tracking, retraining or fully autonomous AI agent. Chat requires a separately started local LLM server.
+**Confine M02:** ogni richiesta `POST /chat` è **indipendente**. Non viene memorizzata automaticamente la cronologia, non esiste apprendimento implicito dalla conversazione e gli intenti `learn_concept` / `save_correction` non scrivono nel database.
 
-## Technology stack
-
-**Python 3.14+** · **FastAPI** · **Pydantic** · **SQLAlchemy** · **SQLite** · **httpx** · **uvicorn** · **uv** · **pytest**
-
-## Architecture
+## Architettura
 
 ```text
-HTTP client
+Client HTTP
     │
     ▼
-FastAPI routes / Pydantic schemas
-    ├── Memory operations ── Services ── SQLAlchemy ── SQLite
-    └── POST /chat ──────── ConversationService
-                                ├── IntentAnalyzer / retrieval
-                                ├── PromptBuilder
-                                ├── LocalLLMClient ── Local LLM HTTP
-                                └── ResponseComposer
+FastAPI / routes
+    │
+    ▼
+ConversationService
+    ├── IntentAnalyzer
+    ├── MemoryService ── SQLAlchemy ── SQLite
+    ├── PromptBuilder
+    ├── LocalLLMClient ── LM Studio (locale)
+    └── ResponseComposer
 ```
 
-The `app/` package contains `routes/`, `schemas/`, `models/`, `services/`, `core/`, `database.py` and `main.py`. Automated checks live under `tests/`.
+```text
+app/
+├── core/           # Configurazione del modello e utilità
+├── models/         # Entità persistenti
+├── schemas/        # Contratti Pydantic
+├── routes/         # Endpoint HTTP
+├── services/       # Logica e orchestrazione
+├── database.py     # Accesso SQLite / SQLAlchemy
+└── main.py         # App FastAPI
+tests/              # Verifiche unit e integrazione
+docs/               # Documentazione tecnica
+```
 
-## Quick start
+Per endpoint, schemi e payload dettagliati consulta il [riferimento tecnico M01–M02](docs/TECHNICAL_REFERENCE.md).
 
-Requires Python **3.14+**, as specified in `pyproject.toml`. Use [uv](https://docs.astral.sh/uv/):
+## Avvio rapido
+
+**Prerequisiti:** Python **3.14 o superiore**, [uv](https://docs.astral.sh/uv/) e, solo per `/chat`, un server LLM locale compatibile con l'API OpenAI (es. LM Studio).
 
 ```bash
 git clone https://github.com/ilmuratore/python-developer-ai.git
 cd python-developer-ai
-uv sync
+uv sync --group dev
+```
+
+Copia `.env.example` in `.env` e adatta `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL` e gli altri parametri al tuo ambiente. Avvia il backend:
+
+```bash
 uv run uvicorn app.main:app --reload
 ```
 
-The HTTP API is available at **http://127.0.0.1:8000** and interactive OpenAPI docs at **http://127.0.0.1:8000/docs**.
+La documentazione OpenAPI generata da FastAPI è normalmente disponibile in locale a `http://127.0.0.1:8000/docs`.
 
-### Local model
+Esempio di richiesta `POST /chat`:
 
-Copy `.env.example` to `.env`, then adjust the local model identifier and HTTP address:
-
-```dotenv
-LOCAL_LLM_PROVIDER=lm_studio
-LOCAL_LLM_BASE_URL=http://localhost:1234/v1
-LOCAL_LLM_MODEL=your-local-model-id
-LOCAL_LLM_TEMPERATURE=0.2
-LOCAL_LLM_MAX_TOKENS=1200
-LOCAL_LLM_TIMEOUT_SECONDS=60
+```json
+{
+  "message": "Spiegami le funzioni in Python",
+  "mode": "tutor"
+}
 ```
 
-Start the model server independently. `GET /health` checks SQLite connectivity, **not** the availability of an LLM.
+Se LM Studio non è avviato, la chat risponde con un errore controllato; le operazioni strutturate di memoria non richiedono un LLM online.
 
-```bash
-curl http://127.0.0.1:8000/health
-```
-
-## Tests
+## Verifiche
 
 ```bash
 uv run pytest
+uv run ruff check .
+uv run black --check .
 ```
 
-Some scenarios use a separate local model service and are identified as integration tests. Passing a unit suite does not demonstrate autonomous learning or model quality.
+I test che richiedono LM Studio sono **opzionali** e dipendono da servizi locali esterni. Non interpretare un test di API mockata come prova di qualità delle risposte del modello.
 
-## Documentation and scope
+## Limiti e sicurezza
 
-- [Full technical reference](docs/TECHNICAL_REFERENCE.md): preserved API examples, schemas and local model instructions.
-- [Project audit](PROJECT_AUDIT.md): implementation status, test coverage and limitations.
-- [Local configuration](.env.example): supported environment variables.
+- Prototipo **locale e sperimentale**, non servizio multiutente pronto per Internet.
+- Nessuna persistenza conversazionale implicita in M02.
+- Nessun retrieval vettoriale M03 dichiarato come implementato.
+- Database, endpoint e modello locale richiedono configurazione e controllo degli accessi adeguati prima di qualsiasi esposizione pubblica.
 
-This is a **personal experimental project**, not an authenticated multi-user SaaS service. Keep test datasets and any local model services on trusted machines.
+## Autore
 
-## Author
-
-[Simone Iengo](https://github.com/ilmuratore) · [Portfolio](https://ilmuratore.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/simone-iengo-557914109/)
+[Simone Iengo](https://github.com/ilmuratore) · [Portfolio](https://ilmuratore.github.io/portfolio/)
